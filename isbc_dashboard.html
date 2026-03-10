@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การวิเคราะห์ข้อมูล ISBC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .stat-card {
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+        .tab-button {
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">📊 การวิเคราะห์ข้อมูล ISBC</h1>
+            <p class="text-gray-600">วิเคราะห์ความสนุกและกิจกรรมที่ชื่นชอบ</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                <div class="bg-blue-500 w-12 h-12 rounded-full flex items-center justify-center text-2xl mb-3">👥</div>
+                <p class="text-gray-600 text-sm">จำนวนผู้ตอบ</p>
+                <p class="text-2xl font-bold text-gray-800">32 คน</p>
+            </div>
+            <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                <div class="bg-green-500 w-12 h-12 rounded-full flex items-center justify-center text-2xl mb-3">⭐</div>
+                <p class="text-gray-600 text-sm">คะแนนเฉลี่ย</p>
+                <p class="text-2xl font-bold text-gray-800">7.50/10</p>
+            </div>
+            <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                <div class="bg-yellow-500 w-12 h-12 rounded-full flex items-center justify-center text-2xl mb-3">😊</div>
+                <p class="text-gray-600 text-sm">ความพึงพอใจ</p>
+                <p class="text-2xl font-bold text-gray-800">สูง</p>
+            </div>
+            <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                <div class="bg-purple-500 w-12 h-12 rounded-full flex items-center justify-center text-2xl mb-3">🎯</div>
+                <p class="text-gray-600 text-sm">กิจกรรมยอดนิยม</p>
+                <p class="text-2xl font-bold text-gray-800">ทั้ง 4 อย่าง</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-6 p-2">
+            <div class="flex gap-2">
+                <button onclick="showTab('overview')" id="tab-overview" class="tab-button flex-1 py-3 px-4 rounded-lg font-medium bg-blue-500 text-white">
+                    📈 ภาพรวม
+                </button>
+                <button onclick="showTab('activities')" id="tab-activities" class="tab-button flex-1 py-3 px-4 rounded-lg font-medium bg-gray-100 text-gray-600">
+                    🎯 กิจกรรม
+                </button>
+                <button onclick="showTab('scores')" id="tab-scores" class="tab-button flex-1 py-3 px-4 rounded-lg font-medium bg-gray-100 text-gray-600">
+                    ⭐ คะแนน
+                </button>
+                <button onclick="showTab('time')" id="tab-time" class="tab-button flex-1 py-3 px-4 rounded-lg font-medium bg-gray-100 text-gray-600">
+                    ⏰ เวลา
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div id="content-overview" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- การกระจายคะแนน -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">การกระจายคะแนนความสนุก</h2>
+                    <canvas id="scoreChart" height="300"></canvas>
+                    <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p class="text-gray-600 text-sm">ค่าเฉลี่ย</p>
+                            <p class="text-2xl font-bold text-blue-600">7.50</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-sm">ค่ามัธยฐาน</p>
+                            <p class="text-2xl font-bold text-green-600">6.0</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-sm">ส่วนเบี่ยงเบน</p>
+                            <p class="text-2xl font-bold text-purple-600">1.90</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ความนิยมกิจกรรม -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">ความนิยมของกิจกรรม</h2>
+                    <canvas id="activityChart" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Insights -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+                <h3 class="text-2xl font-bold mb-4">💡 ข้อค้นพบสำคัญ</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <p class="font-semibold mb-2">📊 คะแนนความสนุก</p>
+                        <p class="text-sm">กว่าครึ่ง (53%) ให้คะแนน 6 และอีก 31% ให้คะแนนเต็ม 10</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <p class="font-semibold mb-2">🎯 กิจกรรม</p>
+                        <p class="text-sm">55% เลือกกิจกรรมทั้ง 4 อย่าง และมีคะแนนเฉลี่ย 8.24</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <p class="font-semibold mb-2">⭐ ยอดนิยม</p>
+                        <p class="text-sm">ISBC Inspiration และ Maker ได้รับความนิยมสูงสุด (74%)</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <p class="font-semibold mb-2">💬 ความรู้สึก</p>
+                        <p class="text-sm">คำที่ใช้บ่อยสุดคือ "เริ่ด" และ "สนุก"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-activities" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- คะแนนเฉลี่ยแต่ละกิจกรรม -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">คะแนนเฉลี่ยแต่ละกิจกรรม</h2>
+                    <canvas id="radarChart" height="300"></canvas>
+                </div>
+
+                <!-- จำนวนกิจกรรมที่เลือก -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">จำนวนกิจกรรมที่เลือก</h2>
+                    <canvas id="pieChart" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- รายละเอียดกิจกรรม -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">รายละเอียดแต่ละกิจกรรม</h2>
+                <div class="space-y-4">
+                    <div class="border-l-4 border-blue-500 pl-4 py-3">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">ISBC Inspiration</h3>
+                                <p class="text-sm text-gray-600">23 คนเลือก (74.2%)</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-blue-600">7.74</p>
+                                <p class="text-xs text-gray-600">คะแนนเฉลี่ย</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 74.2%"></div>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 pl-4 py-3">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">ISBC Maker</h3>
+                                <p class="text-sm text-gray-600">23 คนเลือก (74.2%)</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-green-600">7.91</p>
+                                <p class="text-xs text-gray-600">คะแนนเฉลี่ย</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 74.2%"></div>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-yellow-500 pl-4 py-3">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">ISBC Bar</h3>
+                                <p class="text-sm text-gray-600">21 คนเลือก (67.7%)</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-yellow-600">8.00</p>
+                                <p class="text-xs text-gray-600">คะแนนเฉลี่ย</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 67.7%"></div>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-purple-500 pl-4 py-3">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">ISBC Smart life</h3>
+                                <p class="text-sm text-gray-600">21 คนเลือก (67.7%)</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-purple-600">7.81</p>
+                                <p class="text-xs text-gray-600">คะแนนเฉลี่ย</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 bg-gray-200 rounded-full h-2">
+                            <div class="bg-purple-500 h-2 rounded-full" style="width: 67.7%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-scores" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">การกระจายคะแนนแบบละเอียด</h2>
+                <canvas id="scoreDetailChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <div id="content-time" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">การกระจายตามช่วงเวลา</h2>
+                <canvas id="timeChart" height="100"></canvas>
+                <div class="mt-6 grid grid-cols-3 gap-4">
+                    <div class="text-center p-3 bg-blue-50 rounded-lg">
+                        <p class="text-sm text-gray-600">เวลาแรกสุด</p>
+                        <p class="text-lg font-bold text-blue-600">09:48:52</p>
+                    </div>
+                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                        <p class="text-sm text-gray-600">เวลาล่าสุด</p>
+                        <p class="text-lg font-bold text-green-600">11:50:49</p>
+                    </div>
+                    <div class="text-center p-3 bg-purple-50 rounded-lg">
+                        <p class="text-sm text-gray-600">ช่วงเวลารวม</p>
+                        <p class="text-lg font-bold text-purple-600">122 นาที</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Word Cloud -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">💬 คำที่ใช้บ่อยในความคิดเห็น</h2>
+                <div class="flex flex-wrap gap-3 justify-center p-8">
+                    <span class="font-bold text-blue-600" style="font-size: 32px;">เริ่ด</span>
+                    <span class="font-bold text-green-600" style="font-size: 26px;">สนุก</span>
+                    <span class="font-bold text-purple-600" style="font-size: 20px;">ดีงาม</span>
+                    <span class="font-bold text-yellow-600" style="font-size: 20px;">อร่อย</span>
+                    <span class="font-bold text-red-600" style="font-size: 18px;">โหด</span>
+                    <span class="font-bold text-indigo-600" style="font-size: 20px;">เข้าใจ</span>
+                    <span class="font-bold text-pink-600" style="font-size: 18px;">ใจดี</span>
+                </div>
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <p class="text-sm text-gray-700">
+                        คำที่ปรากฏบ่อยสุด 3 อันดับแรก: <strong class="text-blue-600">เริ่ด (3 ครั้ง)</strong>, 
+                        <strong class="text-green-600">สนุก (2 ครั้ง)</strong>, 
+                        และคำอื่นๆ ที่แสดงความรู้สึกเชิงบวก
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6 text-center">
+            <p class="text-gray-600">
+                📊 วิเคราะห์จากข้อมูล <strong>32 คน</strong> | 
+                ⏰ ช่วงเวลา 09:48 - 11:50 น. | 
+                📅 วันที่ 10 มีนาคม 2026
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Show selected content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            
+            // Update button styles
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-gray-600');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('bg-gray-100', 'text-gray-600');
+            document.getElementById('tab-' + tabName).classList.add('bg-blue-500', 'text-white');
+        }
+
+        // Chart data
+        const scoreData = [1, 17, 1, 1, 2, 10];
+        const activityData = [23, 23, 21, 21];
+
+        // Score Chart
+        new Chart(document.getElementById('scoreChart'), {
+            type: 'bar',
+            data: {
+                labels: ['5', '6', '7', '8', '9', '10'],
+                datasets: [{
+                    label: 'จำนวนคน',
+                    data: scoreData,
+                    backgroundColor: '#3B82F6',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Activity Chart
+        new Chart(document.getElementById('activityChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Inspiration', 'Maker', 'Bar', 'Smart life'],
+                datasets: [{
+                    label: 'จำนวนคน',
+                    data: activityData,
+                    backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Radar Chart
+        new Chart(document.getElementById('radarChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Inspiration', 'Maker', 'Bar', 'Smart life'],
+                datasets: [{
+                    label: 'คะแนนเฉลี่ย',
+                    data: [7.74, 7.91, 8.00, 7.81],
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderColor: '#8B5CF6',
+                    pointBackgroundColor: '#8B5CF6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 10
+                    }
+                }
+            }
+        });
+
+        // Pie Chart
+        new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: ['1 กิจกรรม', '2 กิจกรรม', '3 กิจกรรม', '4 กิจกรรม'],
+                datasets: [{
+                    data: [9, 4, 1, 17],
+                    backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Score Detail Chart
+        new Chart(document.getElementById('scoreDetailChart'), {
+            type: 'bar',
+            data: {
+                labels: ['5', '6', '7', '8', '9', '10'],
+                datasets: [{
+                    label: 'จำนวนคน',
+                    data: scoreData,
+                    backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Time Chart
+        new Chart(document.getElementById('timeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['09:00 น.', '10:00 น.', '11:00 น.'],
+                datasets: [{
+                    label: 'จำนวนคน',
+                    data: [6, 16, 10],
+                    backgroundColor: '#10B981',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+</body>
+</html>
